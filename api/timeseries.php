@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "timeseries.php"
-* Version: 2.2.7
+* Version: 2.2.8
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -177,7 +177,7 @@ class clsRequest extends clsBase
 							$formula=preg_replace("/([^!><]{1})=/u","$1==",$row["formula"]);
 							$record[$column]=eval("return ".preg_replace("/(IF\(|AND\(|OR\(|CEIL\(|CONCAT\(|FLOOR\(|FORMAT\(|ROUND\()/u",'_$1',preg_replace("/(F[0-9]+_)/u",'$values[$column]["$1"]',$formula)).";");
 						}
-						catch (Exception $e)
+						catch (Exception|ArithmeticError|TypeError $e)
 						{
 							$record[$column]=0;
 						}

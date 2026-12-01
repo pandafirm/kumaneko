@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "report_processing.php"
-* Version: 2.2.7
+* Version: 2.2.8
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -69,10 +69,10 @@ function setupcell($arg_field,$arg_source)
 			$res=implode(",",$res);
 			break;
 		case "lookup":
-			$res=strip_tags(preg_replace("/<br[ \/].>/u","\n",$arg_source[$arg_field["id"]]["search"]));
+			$res=strip_tags(preg_replace("/<br[ \/].>/u","\n",strval($arg_source[$arg_field["id"]]["search"])));
 			break;
 		default:
-			$res=strip_tags(preg_replace("/<br[ \/].>/u","\n",$arg_source[$arg_field["id"]]["value"]));
+			$res=strip_tags(preg_replace("/<br[ \/].>/u","\n",strval($arg_source[$arg_field["id"]]["value"])));
 			break;
 	}
 	return $res;
