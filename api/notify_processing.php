@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "notify_processing.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -24,13 +24,13 @@ if (count($argv)>1)
 		$file=dirname(__FILE__)."/webpush/keys.json";
 		if (file_exists($file))
 		{
-			$keys=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+			$keys=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 			if (is_array($keys))
 			{
 				$file=dirname(__FILE__)."/webpush/subscriptions.json";
 				if (file_exists($file))
 				{
-					$subscriptions=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+					$subscriptions=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 					if (is_array($subscriptions))
 					{
 						$webPush=new WebPush([

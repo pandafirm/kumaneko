@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "file.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -48,7 +48,7 @@ class clsRequest extends clsBase
 						case 'application/json':
 						case 'text/plain':
 						case 'text/html':
-							$this->response["file"]=base64_encode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'));
+							$this->response["file"]=base64_encode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'));
 							break;
 						default:
 							ob_end_clean();
@@ -206,7 +206,7 @@ class clsRequest extends clsBase
 	}
 	protected function DELETE()
 	{
-		$this->body=json_decode(mb_convert_encoding(file_get_contents('php://input'),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+		$this->body=json_decode(mb_convert_encoding($raw=file_get_contents('php://input'),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 		if (!isset($this->body["filekey"])) $this->callrequesterror(400);
 		if (!isset($this->body["dir"])) $this->callrequesterror(400);
 		if ($this->body["filekey"]=="") $this->callrequesterror(400);

@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "base.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -105,7 +105,7 @@ abstract class clsBase
 						$this->callrequesterror(500,"User is not registered");
 					}
 
-					$users=json_decode(mb_convert_encoding(file_get_contents(dirname(__DIR__)."/storage/json/users.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+					$users=json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__DIR__)."/storage/json/users.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 					$users=array_filter($users,function($values,$key) use ($account,$pwd){
 						return $values["account"]["value"]==$account && $values["pwd"]["value"]==$pwd && $values["available"]["value"]=="available";
 					},ARRAY_FILTER_USE_BOTH);

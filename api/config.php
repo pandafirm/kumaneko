@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "config.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -29,7 +29,7 @@ class clsRequest extends clsBase
 			$file=dirname(__FILE__)."/storage/json/config.json";
 			if (file_exists($file))
 			{
-				$this->response["file"]=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'));
+				$this->response["file"]=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'));
 				if (is_array($this->response["file"]->apps->user)) $this->response["file"]->apps->user=json_decode("{}");
 				else
 				{
@@ -161,7 +161,7 @@ class clsRequest extends clsBase
 										file_put_contents(dirname(__FILE__)."/storage/json/project.json",json_encode((function($project){
 											$project["1"]["cli_path"]=["value"=>""];
 											return $project;
-										})(json_decode(mb_convert_encoding(file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true))));
+										})(json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true))));
 									}
 									if (!property_exists($value->fields,"mapid"))
 									{
@@ -178,7 +178,7 @@ class clsRequest extends clsBase
 										file_put_contents(dirname(__FILE__)."/storage/json/project.json",json_encode((function($project){
 											$project["1"]["mapid"]=["value"=>""];
 											return $project;
-										})(json_decode(mb_convert_encoding(file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true))));
+										})(json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true))));
 									}
 									if (!property_exists($value->fields->smtp->fields,"smtp_limit"))
 									{
@@ -199,7 +199,7 @@ class clsRequest extends clsBase
 												foreach ($project["1"]["smtp"]["value"] as $index=>$row)
 													if (!isset($row["smtp_limit"])) $project["1"]["smtp"]["value"][$index]["smtp_limit"]=["value"=>null];
 											return $project;
-										})(json_decode(mb_convert_encoding(file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true))));
+										})(json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/project.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true))));
 									}
 									break;
 								case "users":
@@ -274,7 +274,7 @@ class clsRequest extends clsBase
 	}
 	protected function PUT()
 	{
-		$this->body=json_decode(mb_convert_encoding(file_get_contents('php://input'),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'));
+		$this->body=json_decode(mb_convert_encoding($raw=file_get_contents('php://input'),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'));
 		$this->driver=new clsDriver(dirname(__FILE__)."/storage/json/",isset($this->body->{"timezone"})?$this->body->{"timezone"}:date_default_timezone_get());
 		$this->project=$this->driver->record("project","1");
 		if (!isset($this->body->{"config"})) $this->callrequesterror(400);
@@ -291,7 +291,7 @@ class clsRequest extends clsBase
 			if ($this->body->{"type"}!="mgt")
 				if (file_exists($file))
 				{
-					$config=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'));
+					$config=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'));
 					$before=[];
 					$after=[];
 					foreach ($config->apps->user as $key=>$value)

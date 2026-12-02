@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "report_processing.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -207,7 +207,7 @@ if (count($argv)>1)
 {
 	if (file_exists("./report_processing_{$argv[1]}.txt"))
 	{
-		$config=json_decode(mb_convert_encoding(file_get_contents("./report_processing_{$argv[1]}.txt"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+		$config=json_decode(mb_convert_encoding($raw=file_get_contents("./report_processing_{$argv[1]}.txt"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 		try
 		{
 			$driver=new clsDriver(dirname(__FILE__)."/storage/json/",$config["timezone"]);
@@ -241,7 +241,7 @@ if (count($argv)>1)
 							break;
 					}
 				return [$res["fields"],$res["tables"]];
-			})(json_decode(mb_convert_encoding(file_get_contents(dirname(__FILE__)."/storage/json/config.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true)["apps"]["user"][$config["app"]]["fields"]);
+			})(json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/config.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true)["apps"]["user"][$config["app"]]["fields"]);
 			$service=new clsSheet(
 				dirname(__FILE__)."/storage/google/".$config["servicekey"],
 				[

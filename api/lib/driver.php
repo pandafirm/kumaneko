@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "driver.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -26,7 +26,7 @@ class clsDriver
 		chmod($this->dir,0755);
 		$this->rowfocus=[];
 		$this->timezone=$arg_timezone;
-		$this->users=(file_exists($this->dir."users.json"))?json_decode(mb_convert_encoding(file_get_contents($this->dir."users.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true):[];
+		$this->users=(file_exists($this->dir."users.json"))?json_decode(mb_convert_encoding($raw=file_get_contents($this->dir."users.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true):[];
 	}
 	/* autonumber */
 	public function autonumbers()
@@ -399,7 +399,7 @@ class clsDriver
 	/* deduplications */
 	public function deduplications($arg_file)
 	{
-		if (!isset($this->config)) $this->config=(file_exists($this->dir."config.json"))?(json_decode(mb_convert_encoding(file_get_contents($this->dir."config.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true)??false):false;
+		if (!isset($this->config)) $this->config=(file_exists($this->dir."config.json"))?(json_decode(mb_convert_encoding($raw=file_get_contents($this->dir."config.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true)??false):false;
 		if (is_array($this->config))
 		{
 			$deduplications=null;
@@ -419,7 +419,7 @@ class clsDriver
 				"file"=>$file,
 				"source"=>[]
 			];
-			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 			return $res;
 		})($this->dir."{$arg_file}_trash.json");
 		try
@@ -437,7 +437,7 @@ class clsDriver
 					$arg_id=strval($arg_id);
 					if (file_exists($file))
 					{
-						$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+						$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 						if (is_array($source))
 						{
 							if (array_key_exists($arg_id,$source))
@@ -483,7 +483,7 @@ class clsDriver
 				"file"=>$file,
 				"source"=>[]
 			];
-			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 			return $res;
 		})($this->dir."{$arg_file}_trash.json");
 		try
@@ -498,7 +498,7 @@ class clsDriver
 			{
 				if (file_exists($file))
 				{
-					$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+					$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 					if (is_array($source))
 					{
 						$filters=$this->filter($source,$this->fields($arg_file),$arg_query,$arg_operator);
@@ -539,7 +539,7 @@ class clsDriver
 				"file"=>$file,
 				"source"=>[]
 			];
-			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+			if (file_exists($file)) $res["source"]=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 			return $res;
 		})($this->dir."{$arg_file}_trash.json");
 		try
@@ -547,7 +547,7 @@ class clsDriver
 			$this->lock($arg_file);
 			if (file_exists($file))
 			{
-				$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+				$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 				if (is_array($source)) foreach ($source as $key=>$value) array_unshift($trash["source"],$value);
 				file_put_contents($file,json_encode([]));
 				file_put_contents($trash["file"],json_encode($trash["source"]));
@@ -572,7 +572,7 @@ class clsDriver
 	/* fields */
 	public function fields($arg_file)
 	{
-		if (!isset($this->config)) $this->config=(file_exists($this->dir."config.json"))?(json_decode(mb_convert_encoding(file_get_contents($this->dir."config.json"),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true)??false):false;
+		if (!isset($this->config)) $this->config=(file_exists($this->dir."config.json"))?(json_decode(mb_convert_encoding($raw=file_get_contents($this->dir."config.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true)??false):false;
 		if (is_array($this->config))
 		{
 			$fields=null;
@@ -1175,7 +1175,7 @@ class clsDriver
 			$this->resultnumbers=[];
 			if (file_exists($file))
 			{
-				$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+				$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 				if (is_array($source))
 				{
 					end($source);
@@ -1342,7 +1342,7 @@ class clsDriver
 					$arg_id=strval($arg_id);
 					if (file_exists($file))
 					{
-						$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+						$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 						if (is_array($source))
 						{
 							if (array_key_exists($arg_id,$source))
@@ -1380,7 +1380,7 @@ class clsDriver
 		{
 			if (file_exists($file))
 			{
-				$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+				$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 				if (is_array($source))
 				{
 					if ($arg_query!="") $source=$this->filter($source,$this->fields($arg_file),$arg_query,$arg_operator);
@@ -1438,7 +1438,7 @@ class clsDriver
 			$this->resultnumbers=[];
 			if (file_exists($file))
 			{
-				$source=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+				$source=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 				if (is_array($source))
 				{
 					$deduplications=$this->deduplications($arg_file);

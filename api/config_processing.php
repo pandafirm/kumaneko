@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "config_processing.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -108,14 +108,14 @@ if (count($argv)>1)
 		try
 		{
 			file_put_contents("./config_processing.txt","");
-			$config=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+			$config=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 			$file=dirname(__FILE__)."/storage/json/$argv[1].json";
 			if (file_exists($file))
 			{
 				if (array_key_exists($argv[1],$config["apps"]["user"]))
 				{
 					$fields=$config["apps"]["user"][$argv[1]]["fields"];
-					$records=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+					$records=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 					foreach ($records as $key=>$value) $records[$key]=shave($value,$fields);
 					foreach ($records as $key=>$value) $records[$key]=grow($value,$fields);
 					file_put_contents($file,json_encode($records));

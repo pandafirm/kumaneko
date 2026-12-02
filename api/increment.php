@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "increment.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -28,12 +28,12 @@ class clsRequest extends clsBase
 	}
 	protected function PUT()
 	{
-		$this->body=json_decode(mb_convert_encoding(file_get_contents('php://input'),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+		$this->body=json_decode(mb_convert_encoding($raw=file_get_contents('php://input'),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 		if (!isset($this->body["target"])) $this->callrequesterror(400);
 		else
 		{
 			$file=dirname(__FILE__)."/storage/json/config.json";
-			$this->response=json_decode(mb_convert_encoding(file_get_contents($file),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'));
+			$this->response=json_decode(mb_convert_encoding($raw=file_get_contents($file),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'));
 			$this->response->{"increments"}->{$this->body["target"]}++;
 			file_put_contents($file,json_encode($this->response,JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT));
 			header("HTTP/1.1 200 OK");

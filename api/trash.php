@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "trash.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -35,7 +35,7 @@ class clsRequest extends clsBase
 	}
 	protected function POST()
 	{
-		$this->body=json_decode(mb_convert_encoding(file_get_contents('php://input'),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+		$this->body=json_decode(mb_convert_encoding($raw=file_get_contents('php://input'),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 		$this->driver=new clsDriver(dirname(__FILE__)."/storage/json/",isset($this->body["timezone"])?$this->body["timezone"]:date_default_timezone_get());
 		if (!isset($this->body["app"])) $this->callrequesterror(400);
 		if (!isset($this->body["records"])) $this->callrequesterror(400);
@@ -49,7 +49,7 @@ class clsRequest extends clsBase
 				$trash=dirname(__FILE__)."/storage/json/".$this->body["app"]."_trash.json";
 				if (file_exists($trash))
 				{
-					$source=json_decode(mb_convert_encoding(file_get_contents($trash),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+					$source=json_decode(mb_convert_encoding($raw=file_get_contents($trash),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 					if (is_array($source))
 					{
 						foreach ($source as $key=>$value) if (in_array($key,$this->body["indexes"])) unset($source[$key]);

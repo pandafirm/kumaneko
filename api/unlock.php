@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "unlock.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2026 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -69,7 +69,7 @@ if (!file_exists($users_path))
 	exit(1);
 }
 
-$users=json_decode(mb_convert_encoding(file_get_contents($users_path),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+$users=json_decode(mb_convert_encoding($raw=file_get_contents($users_path),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 $users=array_filter($users,function($values,$key) use ($account){
 	return $values["account"]["value"]==$account;
 },ARRAY_FILTER_USE_BOTH);
