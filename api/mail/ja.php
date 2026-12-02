@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "mail/ja.php"
-* Version: 2.2.8
+* Version: 2.2.9
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -37,7 +37,7 @@ class clsRequest extends clsBase
 	}
 	protected function POST()
 	{
-		$this->body=json_decode(mb_convert_encoding(file_get_contents('php://input'),'UTF8','ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN'),true);
+		$this->body=json_decode(mb_convert_encoding($raw=file_get_contents('php://input'),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
 		$this->driver=new clsDriver(dirname(__DIR__)."/storage/json/",isset($this->body["timezone"])?$this->body["timezone"]:date_default_timezone_get());
 		$this->project=$this->driver->record("project","1");
 		if (!isset($this->body["from"])) $this->callrequesterror(400);
