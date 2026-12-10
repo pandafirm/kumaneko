@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "config.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -208,6 +208,21 @@ class clsRequest extends clsBase
 										$value->fields->authority->options[]=["option"=>["value"=>"Guest"]];
 										$update=true;
 									}
+									if (file_exists(dirname(__FILE__)."/storage/json/users.json"))
+									{
+										$accounts=json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/users.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
+										if (is_array($accounts))
+										{
+											$hashed=false;
+											foreach ($accounts as $accountkey=>$account)
+												if (isset($account["pwd"]["value"]) && is_string($account["pwd"]["value"]) && $account["pwd"]["value"]!="" && !$this->hashed($account["pwd"]["value"]))
+												{
+													$accounts[$accountkey]["pwd"]["value"]=password_hash($account["pwd"]["value"],PASSWORD_DEFAULT);
+													$hashed=true;
+												}
+											if ($hashed) file_put_contents(dirname(__FILE__)."/storage/json/users.json",json_encode($accounts));
+										}
+									}
 									break;
 							}
 							$value->views=array_map(function($item) use (&$update){
@@ -331,7 +346,7 @@ class clsRequest extends clsBase
 				}
 			file_put_contents($file,json_encode($this->body->{"config"},JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT));
 			if ($this->body->{"type"}!="mgt")
-				if ($this->body->{"app"}!="")
+				if (is_scalar($this->body->{"app"}) && preg_match("/^[0-9]+\z/u",$this->body->{"app"}))
 				{
 					switch ($this->body->{"type"})
 					{
@@ -339,7 +354,7 @@ class clsRequest extends clsBase
 							(function($php,$body){
 								if (substr(php_uname(),0,7)=="Windows") pclose(popen("start /B {$php} config_processing.php ".$body->{"app"},"r"));
 								else exec("nohup {$php} config_processing.php ".$body->{"app"}." > /dev/null &");
-							})(($this->project["cli_path"]["value"]=="")?"php":$this->project["cli_path"]["value"],$this->body);
+							})($this->cli($this->project["cli_path"]["value"]),$this->body);
 							break;
 						case "del":
 							if (file_exists(dirname(__FILE__)."/storage/json/".$this->body->{"app"}.".json")) unlink(dirname(__FILE__)."/storage/json/".$this->body->{"app"}.".json");

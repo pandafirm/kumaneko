@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "report.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -104,7 +104,7 @@ class clsRequest extends clsBase
 		(function($php,$file){
 			if (substr(php_uname(),0,7)=="Windows") pclose(popen("start /B {$php} report_processing.php {$file}","r"));
 			else exec("nohup {$php} report_processing.php {$file} > /dev/null &");
-		})(($this->project["cli_path"]["value"]=="")?"php":$this->project["cli_path"]["value"],$file);
+		})($this->cli($this->project["cli_path"]["value"]),$file);
 		$this->response["filekey"]=$file;
 		header("HTTP/1.1 200 OK");
 		header('Content-Type: application/json; charset=utf-8');

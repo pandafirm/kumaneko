@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "cleanup_processing.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -24,6 +24,7 @@ if (count($argv)>1)
 		{
 			if (filemtime($file)<time()-60*60*24)
 			{
+				if (!preg_match("/^[0-9]+(\.[A-Za-z0-9_\-]+)?\z/u",basename($file))) continue;
 				$result=array();
 				if (substr(php_uname(),0,7)=="Windows") exec("findstr /m ".basename($file)." ".dirname(__FILE__)."\\storage\\json\\*.json",$result);
 				else exec("grep -l ".basename($file)." ".dirname(__FILE__)."/storage/json/*.json",$result);

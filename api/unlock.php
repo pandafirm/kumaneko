@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "unlock.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2026 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -93,7 +93,7 @@ else
 	fwrite(STDOUT,"\n");
 }
 
-if ($input!==$pwd)
+if (!((password_get_info($pwd)["algo"])?password_verify($input,$pwd):$input===$pwd))
 {
 	fwrite(STDERR,"Incorrect password.\n");
 	flock($fp,LOCK_UN);

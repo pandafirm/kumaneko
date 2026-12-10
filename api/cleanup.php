@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "cleanup.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -59,7 +59,7 @@ class clsRequest extends clsBase
 			(function($php){
 				if (substr(php_uname(),0,7)=="Windows") pclose(popen("start /B {$php} cleanup_processing.php 0","r"));
 				else exec("nohup {$php} cleanup_processing.php 0 > /dev/null &");
-			})(($this->project["cli_path"]["value"]=="")?"php":$this->project["cli_path"]["value"]);
+			})($this->cli($this->project["cli_path"]["value"]));
 			$this->response["result"]="ok";
 		}
 		header("HTTP/1.1 200 OK");

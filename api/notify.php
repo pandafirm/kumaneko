@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "notify.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -72,10 +72,12 @@ class clsRequest extends clsBase
 		$this->project=$this->driver->record("project","1");
 		if (!isset($this->body["payload"])) $this->callrequesterror(400);
 		if (!isset($this->body["subject"])) $this->callrequesterror(400);
+		if (!is_string($this->body["payload"]) || !preg_match('/^\{\\\\"source\\\\":\\\\"(app|config)\\\\",\\\\"id\\\\":\\\\"[0-9A-Za-z_]*\\\\"\}\z/u',$this->body["payload"])) $this->callrequesterror(400);
+		if (!is_string($this->body["subject"]) || !preg_match('/^https?:\/\/[A-Za-z0-9\-.]+(:[0-9]+)?(\/[A-Za-z0-9\-._~%\/+@,=]*)?\z/u',$this->body["subject"])) $this->callrequesterror(400);
 		(function($php,$body){
 			if (substr(php_uname(),0,7)=="Windows") pclose(popen("start /B {$php} notify_processing.php ".$body["payload"]." ".$body["subject"],"r"));
 			else exec("nohup {$php} notify_processing.php ".$body["payload"]." ".$body["subject"]." > /dev/null &");
-		})(($this->project["cli_path"]["value"]=="")?"php":$this->project["cli_path"]["value"],$this->body);
+		})($this->cli($this->project["cli_path"]["value"]),$this->body);
 		header("HTTP/1.1 200 OK");
 		header('Content-Type: application/json; charset=utf-8');
 		echo json_encode($this->response,JSON_UNESCAPED_UNICODE);

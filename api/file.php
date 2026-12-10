@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "file.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -25,11 +25,10 @@ class clsRequest extends clsBase
 		$this->body=$_GET;
 		if (!isset($this->body["dir"])) $this->callrequesterror(400);
 		if ($this->body["dir"]=="") $this->callrequesterror(400);
-		$directory=dirname(__FILE__)."/storage/";
-		$directories=explode("/",preg_replace("/^\//s","",preg_replace("/\/$/s","",$this->body["dir"])));
-		for ($i=0;$i<count($directories);$i++) $directory.=$directories[$i]."/";
+		$directory=$this->directory($this->body["dir"],!isset($this->body["filekey"]));
 		if (isset($this->body["filekey"]))
 		{
+			if (!is_string($this->body["filekey"]) || in_array($this->body["filekey"],[".",".."]) || $this->body["filekey"]!==basename($this->body["filekey"])) $this->callrequesterror(400);
 			$file=$directory.$this->body["filekey"];
 			if (file_exists($file))
 			{
@@ -139,13 +138,10 @@ class clsRequest extends clsBase
 					case UPLOAD_ERR_OK:
 						if (preg_match("/(?P<ext>.[^.]+)$/u",$_FILES[$this->body["name"]]["name"][$key],$matches)!=0)
 						{
-							$directory=dirname(__FILE__)."/storage/";
-							$directories=explode("/",preg_replace("/^\//s","",preg_replace("/\/$/s","",$this->body["dir"])));
-							for ($i=0;$i<count($directories);$i++)
-							{
-								$directory.=$directories[$i]."/";
-								if (!file_exists($directory)) mkdir($directory);
-							}
+							$directory=$this->directory($this->body["dir"]);
+							if (!file_exists($directory)) mkdir($directory,0777,true);
+							$matches["ext"]=preg_replace("/[^A-Za-z0-9_\-]/u","",$matches["ext"]);
+							$matches["ext"]=($matches["ext"]=="" || preg_match("/^(php[0-9]*|phtml|phar|pht|phps|cgi|fcgi|pl|py|rb|jsp|jspx|asp|aspx|sh|htaccess)$/iu",$matches["ext"]))?"":".".$matches["ext"];
 							chmod($directory,0755);
 							$file=preg_replace("/[ .]/u","",microtime(true)).sprintf("%03d",$key+1).$matches["ext"];
 							move_uploaded_file($_FILES[$this->body["name"]]["tmp_name"][$key],$directory.$file);
@@ -211,9 +207,8 @@ class clsRequest extends clsBase
 		if (!isset($this->body["dir"])) $this->callrequesterror(400);
 		if ($this->body["filekey"]=="") $this->callrequesterror(400);
 		if ($this->body["dir"]=="") $this->callrequesterror(400);
-		$directory=dirname(__FILE__)."/storage/";
-		$directories=explode("/",preg_replace("/^\//s","",preg_replace("/\/$/s","",$this->body["dir"])));
-		for ($i=0;$i<count($directories);$i++) $directory.=$directories[$i]."/";
+		if (!is_string($this->body["filekey"]) || in_array($this->body["filekey"],[".",".."]) || $this->body["filekey"]!==basename($this->body["filekey"])) $this->callrequesterror(400);
+		$directory=$this->directory($this->body["dir"]);
 		if (file_exists($directory.$this->body["filekey"]))
 		{
 			unlink($directory.$this->body["filekey"]);
@@ -223,6 +218,21 @@ class clsRequest extends clsBase
 			exit(0);
 		}
 		else $this->callrequesterror(400,"File does not exist");
+	}
+	public function directory($arg_dir,$arg_list=false)
+	{
+		if (!is_string($arg_dir)) $this->callrequesterror(400);
+		if ($arg_list && $arg_dir=="../backups") return dirname(__FILE__)."/backups/";
+		$directories=explode("/",preg_replace("/^\//s","",preg_replace("/\/$/s","",$arg_dir)));
+		foreach ($directories as $value)
+			if (in_array($value,["",".",".."]) || preg_match("/[\\\\\x00]/u",$value)) $this->callrequesterror(400);
+		if (rtrim(strtolower($directories[0])," .")=="json") $this->callrequesterror(400);
+		if (rtrim(strtolower($directories[0])," .")=="google")
+		{
+			$users=json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__FILE__)."/storage/json/users.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
+			if (($users[$this->operator]["authority"]["value"]??"")!="Administrator") $this->callrequesterror(400);
+		}
+		return dirname(__FILE__)."/storage/".implode("/",$directories)."/";
 	}
 	public function rotate($arg_file,$arg_rotate)
 	{

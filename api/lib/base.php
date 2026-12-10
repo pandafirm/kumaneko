@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "base.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -105,13 +105,32 @@ abstract class clsBase
 						$this->callrequesterror(500,"User is not registered");
 					}
 
+					$session=!isset($_SERVER['HTTP_X_AUTHORIZATION']);
+					$verified="";
 					$users=json_decode(mb_convert_encoding($raw=file_get_contents(dirname(__DIR__)."/storage/json/users.json"),'UTF8',mb_detect_encoding($raw,'ASCII,JIS,UTF-8,EUC-JP,SJIS-WIN',true)?:'UTF-8'),true);
-					$users=array_filter($users,function($values,$key) use ($account,$pwd){
-						return $values["account"]["value"]==$account && $values["pwd"]["value"]==$pwd && $values["available"]["value"]=="available";
+					$users=array_filter($users,function($values,$key) use ($account,$pwd,$session,&$verified){
+						$res=false;
+						if ($values["account"]["value"]==$account && $values["available"]["value"]=="available")
+						{
+							if ($this->hashed($values["pwd"]["value"]))
+							{
+								$cache=hash_hmac("sha256",$account.":".$pwd,$values["pwd"]["value"]);
+								if ($session && $pwd===$values["pwd"]["value"]) $res=true;
+								else if (isset($_SESSION["PD_VERIFIED"]) && is_string($_SESSION["PD_VERIFIED"]) && hash_equals($_SESSION["PD_VERIFIED"],$cache)) $res=true;
+								else if (password_verify($pwd,$values["pwd"]["value"]))
+								{
+									$verified=$cache;
+									$res=true;
+								}
+							}
+							else $res=($values["pwd"]["value"]==$pwd);
+						}
+						return $res;
 					},ARRAY_FILTER_USE_BOTH);
 
 					if (count($users)==1)
 					{
+						if ($verified!="") $_SESSION["PD_VERIFIED"]=$verified;
 						unset($lockouts[$account]);
 						ftruncate($fp,0);
 						rewind($fp);
@@ -184,6 +203,14 @@ abstract class clsBase
 			$res=preg_replace("/{$pattern}/s",$value,$res);
 		}
 		return $res;
+	}
+	public function cli($arg_path)
+	{
+		return (is_string($arg_path) && preg_match("/^[A-Za-z0-9_\-.\/\\\\:]+\z/u",$arg_path))?$arg_path:"php";
+	}
+	public function hashed($arg_pwd)
+	{
+		return (is_string($arg_pwd) && password_get_info($arg_pwd)["algo"])?true:false;
 	}
 	public function hexcolor($arg_hex)
 	{

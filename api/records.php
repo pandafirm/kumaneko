@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "records.php"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -59,6 +59,7 @@ class clsRequest extends clsBase
 		$this->driver=new clsDriver(dirname(__FILE__)."/storage/json/",isset($this->body["timezone"])?$this->body["timezone"]:date_default_timezone_get());
 		if (!isset($this->body["app"])) $this->callrequesterror(400);
 		if (!isset($this->body["records"])) $this->callrequesterror(400);
+		if ($this->body["app"]=="users") $this->body["records"]=$this->hashpwd($this->body["records"]);
 		if ($this->driver->insert($this->body["app"],$this->body["records"],$this->operator))
 		{
 			$this->response["id"]=$this->driver->insertid();
@@ -77,6 +78,7 @@ class clsRequest extends clsBase
 		$this->driver=new clsDriver(dirname(__FILE__)."/storage/json/",isset($this->body["timezone"])?$this->body["timezone"]:date_default_timezone_get());
 		if (!isset($this->body["app"])) $this->callrequesterror(400);
 		if (!isset($this->body["records"])) $this->callrequesterror(400);
+		if ($this->body["app"]=="users") $this->body["records"]=$this->hashpwd($this->body["records"]);
 		if ($this->driver->update($this->body["app"],$this->body["records"],$this->operator))
 		{
 			$this->response["autonumbers"]=$this->driver->autonumbers();
@@ -131,17 +133,27 @@ class clsRequest extends clsBase
 		}
 		$this->callrequesterror(400);
 	}
+	public function hashpwd($arg_records)
+	{
+		if (is_array($arg_records))
+			foreach ($arg_records as $key=>$value)
+				if (isset($value["pwd"]["value"]) && is_string($value["pwd"]["value"]) && $value["pwd"]["value"]!="" && !$this->hashed($value["pwd"]["value"]))
+					$arg_records[$key]["pwd"]["value"]=password_hash($value["pwd"]["value"],PASSWORD_DEFAULT);
+		return $arg_records;
+	}
 	public function notify($arg_app,$arg_project)
 	{
+		if (!is_scalar($arg_app) || !preg_match("/^[0-9A-Za-z_]+\z/u",$arg_app)) return;
 		(function($php,$payload){
 			$subject=preg_replace(
 				"/".basename(dirname(__FILE__))."\/.*$/u",
 				'',
 				(((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=="off"))?"https://":"http://").$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']
 			);
+			if (!preg_match('/^https?:\/\/[A-Za-z0-9\-.]+(:[0-9]+)?(\/[A-Za-z0-9\-._~%\/+@,=]*)?\z/u',$subject)) return;
 			if (substr(php_uname(),0,7)=="Windows") pclose(popen("start /B {$php} notify_processing.php ".$payload." ".$subject,"r"));
 			else exec("nohup {$php} notify_processing.php ".$payload." ".$subject." > /dev/null &");
-		})(($arg_project["cli_path"]["value"]=="")?"php":$arg_project["cli_path"]["value"],"{\\\"source\\\":\\\"app\\\",\\\"id\\\":\\\"".$arg_app."\\\"}");
+		})($this->cli($arg_project["cli_path"]["value"]),"{\\\"source\\\":\\\"app\\\",\\\"id\\\":\\\"".$arg_app."\\\"}");
 	}
 }
 $cls_request=new clsRequest();
