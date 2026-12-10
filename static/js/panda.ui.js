@@ -1,6 +1,6 @@
 /*
 * FileName "panda.ui.js"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -299,7 +299,7 @@ class panda_filter extends panda_dialog{
 				caption:{value:''}
 			});
 			for (var key in fieldinfos)
-				if (fieldinfos[key].type!='spacer')
+				if (fieldinfos[key].type!='spacer' && !(app.id=='users' && fieldinfos[key].format=='password'))
 				{
 					if (exclude && fieldinfos[key].tableid) continue;
 					res.push({

@@ -1,6 +1,6 @@
 /*
 * FileName "panda.kumaneko.js"
-* Version: 2.2.9
+* Version: 2.3.0
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -176,32 +176,39 @@ class panda_kumaneko{
 				{
 					pd.operator={account:{value:sessionStorage.getItem(this.project.key+'_loginaccount')},pwd:{value:sessionStorage.getItem(this.project.key+'_loginpwd')}};
 					pd.request(pd.ui.baseuri()+'/records.php','GET',{},{app:'users',query:(() => {
-						return 'account = "'+pd.operator.account.value+'" and pwd = "'+pd.operator.pwd.value+'" and available = "available"';
+						return 'account = "'+pd.operator.account.value+'" and available = "available"';
 					})()})
 					.then((resp) => {
 						var records=resp.records;
 						if (records.length!=0)
 						{
-							pd.operator=records.first();
+							pd.operator=this.session(records.first());
 							pd.filter.record.load().then((config) => load(config));
 						}
-						else dialog.show();
+						else
+						{
+							this.release();
+							dialog.show();
+						}
 					})
-					.catch((error) => pd.alert(error.message,() => dialog.show()));
+					.catch((error) => pd.alert(error.message,() => {
+						this.release();
+						dialog.show();
+					}));
 				}
 				else dialog.show();
 				/* event */
 				pd.event.on('0','pd.auth.submit',(e) => {
 					pd.operator={account:{value:e.record.account.value},pwd:{value:e.record.pwd.value}};
 					pd.request(pd.ui.baseuri()+'/records.php','GET',{},{app:'users',query:(() => {
-						return 'account = "'+pd.operator.account.value+'" and pwd = "'+pd.operator.pwd.value+'" and available = "available"';
+						return 'account = "'+pd.operator.account.value+'" and available = "available"';
 					})()})
 					.then((resp) => {
 						var records=resp.records;
 						if (records.length!=0)
 						{
 							dialog.hide();
-							pd.operator=this.session(records.first());
+							pd.operator=this.session(records.first(),pd.operator.pwd.value);
 							pd.filter.record.load().then((config) => load(config));
 						}
 						else pd.alert(pd.constants.common.message.invalid.auth[pd.lang],() => dialog.show());
@@ -1142,11 +1149,35 @@ class panda_kumaneko{
 			if (calculate(permissions.denied)!=0) return 'denied';
 		return res;
 	}
+	/* release */
+	release(){
+		sessionStorage.removeItem(this.project.key+'_loginaccount');
+		sessionStorage.removeItem(this.project.key+'_loginpwd');
+		sessionStorage.removeItem(this.project.key+'_loginhash');
+	}
 	/* session */
-	session(operator){
-		sessionStorage.setItem(this.project.key+'_loginaccount',operator.account.value);
-		sessionStorage.setItem(this.project.key+'_loginpwd',operator.pwd.value);
-		return operator;
+	session(operator,pwd=null){
+		var res=pd.extend({},operator);
+		var hashed=/^\$(2[abxy]|argon2id?)\$/.test(res.pwd.value);
+		var stored=sessionStorage.getItem(this.project.key+((hashed)?'_loginhash':'_loginpwd'));
+		if (stored && stored!=res.pwd.value)
+		{
+			this.release();
+			delete res.account;
+			delete res.pwd;
+			pd.alert(pd.constants.users.message.changed.pwd[pd.lang],() => window.location.reload(true));
+		}
+		else
+		{
+			if (hashed)
+			{
+				sessionStorage.setItem(this.project.key+'_loginhash',res.pwd.value);
+				res.pwd.value=(pwd)?pwd:sessionStorage.getItem(this.project.key+'_loginpwd');
+			}
+			sessionStorage.setItem(this.project.key+'_loginaccount',res.account.value);
+			sessionStorage.setItem(this.project.key+'_loginpwd',res.pwd.value);
+		}
+		return res;
 	}
 	/* sort */
 	sort(apps,sort){
@@ -20198,6 +20229,12 @@ pd.constants=pd.extend({
 	},
 	users:{
 		message:{
+			changed:{
+				pwd:{
+					en:'Your password has been changed. Please log in again.',
+					ja:'パスワードが変更されました。再度ログインしてください。'
+				}
+			},
 			invalid:{
 				account:{
 					en:'The account you entered is already in use',
