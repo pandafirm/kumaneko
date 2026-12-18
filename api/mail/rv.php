@@ -1,7 +1,7 @@
 <?php
 /*
 * PandaFirm-PHP-Module "mail/rv.php"
-* Version: 2.3.0
+* Version: 2.3.1
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
@@ -92,7 +92,7 @@ class clsRequest extends clsBase
 						foreach ($subject as $part)
 						{
 							$charset=strtoupper($part->charset);
-							if ($charset!="DEFAULT") $res.=mb_convert_encoding($part->text,"UTF-8",$charset);
+							if ($charset!="DEFAULT") $res.=$this->convert_encoding($part->text,$charset);
 							else $res.=$part->text;
 						}
 						return $res;
@@ -131,6 +131,25 @@ class clsRequest extends clsBase
 	{
 		$this->callrequesterror(400);
 	}
+	public function convert_encoding($arg_text,$arg_charset)
+	{
+		try
+		{
+			return mb_convert_encoding($arg_text,"UTF-8",$arg_charset);
+		}
+		catch (\ValueError $e)
+		{
+			try
+			{
+				$res=iconv($arg_charset,"UTF-8//IGNORE",$arg_text);
+				if ($res!==false) return $res;
+			}
+			catch (Exception $e)
+			{
+			}
+			return mb_convert_encoding($arg_text,"UTF-8","UTF-8");
+		}
+	}
 	public function get_part($inbox,$email_number,$part_number,$encoding)
 	{
 		$res=imap_fetchbody($inbox,$email_number,$part_number);
@@ -160,7 +179,7 @@ class clsRequest extends clsBase
 					if (isset($part->parameters))
 						foreach ($part->parameters as $param)
 							if (strtolower($param->attribute)=="charset") $charset=$param->value;
-					$part_data=mb_convert_encoding($part_data,"UTF-8",$charset);
+					$part_data=$this->convert_encoding($part_data,$charset);
 					if (strtolower($part->subtype)=="plain") $res.=$part_data;
 					else
 					{
@@ -183,7 +202,7 @@ class clsRequest extends clsBase
 				if (isset($structure->parameters))
 					foreach ($structure->parameters as $param)
 						if (strtolower($param->attribute)=="charset") $charset=$param->value;
-				$res=mb_convert_encoding($res,"UTF-8",$charset);
+				$res=$this->convert_encoding($res,$charset);
 			}
 		}
 		return $res;
