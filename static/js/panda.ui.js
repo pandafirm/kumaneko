@@ -1,6 +1,6 @@
 /*
 * FileName "panda.ui.js"
-* Version: 2.3.1
+* Version: 2.3.2
 * Copyright (c) 2020 PANDASHOKAI LLC
 * Distributed under the terms of the GNU Lesser General Public License.
 * https://opensource.org/licenses/LGPL-2.1
